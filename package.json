@@ -7,9 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "copy:tinymce": "node ./scripts/copy-tinymce-assets.js",
-    "postinstall": "node ./scripts/copy-tinymce-assets.js"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -20,7 +18,6 @@
     "@radix-ui/react-slot": "^1.1.0",
     "@radix-ui/react-toast": "^1.2.1",
     "@tanstack/react-query": "^5.51.0",
-    "@tinymce/tinymce-react": "^6.3.0",
     "autoprefixer": "^10.4.19",
     "axios": "^1.7.2",
     "class-variance-authority": "^0.7.0",
@@ -39,7 +36,6 @@
     "tailwind-merge": "^2.4.0",
     "tailwindcss": "^3.4.4",
     "tailwindcss-animate": "^1.0.7",
-    "tinymce": "^8.3.0",
     "zod": "^3.23.8",
     "zustand": "^4.5.4"
   },
