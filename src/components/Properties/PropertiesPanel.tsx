@@ -146,28 +146,9 @@ function DynamicForm({
             input.setAttribute("accept", "image/*");
             input.click();
 
-            input.onchange = async () => {
+            input.onchange = () => {
               const file = input.files && input.files[0];
               if (!file) return;
-
-              const apiUrl =
-                import.meta.env.VITE_PUBLIC_API_URL || "http://localhost:3000";
-
-              let url: string | undefined;
-              try {
-                const formData = new FormData();
-                formData.append("image", file);
-                const uploadResp = await fetch(`${apiUrl}/upload-image`, {
-                  method: "POST",
-                  body: formData,
-                });
-                if (uploadResp.ok) {
-                  const json = await uploadResp.json();
-                  url = json.url;
-                }
-              } catch (err) {
-                // fallback to base64
-              }
 
               const insertImage = (imageUrl: string) => {
                 const sel = quill.getSelection(true) || {
@@ -191,11 +172,7 @@ function DynamicForm({
                 }
               };
 
-              if (url) {
-                insertImage(url);
-                return;
-              }
-
+              // Converte arquivo para data URL (base64) e insere no editor
               const reader = new FileReader();
               reader.onload = () => {
                 const dataUrl = reader.result as string;
@@ -404,32 +381,7 @@ function DynamicForm({
                         const f = e.target.files?.[0];
                         if (!f) return;
 
-                        // Try upload to server if API is configured
-                        const apiUrl =
-                          import.meta.env.VITE_PUBLIC_API_URL ||
-                          "http://localhost:3000";
-                        try {
-                          const formData = new FormData();
-                          formData.append("image", f);
-                          const uploadResp = await fetch(
-                            `${apiUrl}/upload-image`,
-                            {
-                              method: "POST",
-                              body: formData,
-                            }
-                          );
-                          if (uploadResp.ok) {
-                            const json = await uploadResp.json();
-                            const url = json.url;
-                            field.onChange(url);
-                            onUpdate({ conteudo: url });
-                            return;
-                          }
-                        } catch (err) {
-                          // upload fallback - do nothing here, will try base64
-                        }
-
-                        // Fallback to base64 embedding
+                        // Converte arquivo para data URL (base64) e usa como conteúdo
                         const reader = new FileReader();
                         reader.onload = () => {
                           const dataUrl = reader.result as string;
@@ -439,6 +391,19 @@ function DynamicForm({
                         reader.readAsDataURL(f);
                       }}
                     />
+
+                    {/* Permite colar uma URL externa (ex.: imagem hospedada) */}
+                    <div className="mt-2">
+                      <Input
+                        placeholder="Ou cole uma URL de imagem (https://...)"
+                        onBlur={(e) => {
+                          const v = String(e.target.value || "").trim();
+                          if (!v) return;
+                          field.onChange(v);
+                          onUpdate({ conteudo: v });
+                        }}
+                      />
+                    </div>
                     {field.value ? (
                       <div className="mt-2">
                         <img
